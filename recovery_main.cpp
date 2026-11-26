@@ -69,12 +69,15 @@ static constexpr const char* LOCALE_FILE = "/cache/recovery/last_locale";
 
 static RecoveryUI* ui = nullptr;
 
-static bool IsRoDebuggable() {
-  return true;
-}
-
 static bool IsDeviceUnlocked() {
   return "orange" == android::base::GetProperty("ro.boot.verifiedbootstate", "");
+}
+
+// A custom build always runs with an unlocked bootloader, where recovery
+// offers its full set of features (as on a debuggable build). A device
+// locked again keeps the restrictions of a user build.
+static bool IsRoDebuggable() {
+  return android::base::GetBoolProperty("ro.debuggable", false) || IsDeviceUnlocked();
 }
 
 std::string get_build_type() {
