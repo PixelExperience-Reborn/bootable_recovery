@@ -736,13 +736,19 @@ Device::BuiltinAction start_recovery(Device* device, const std::vector<std::stri
 
   std::vector<std::string> title_lines =
       android::base::Split(android::base::GetProperty("ro.build.fingerprint", ""), ":");
-  title_lines.insert(std::begin(title_lines), "Android Recovery");
+  title_lines.insert(std::begin(title_lines), "PixelExperience Reborn Recovery");
 
-  // Preserve the original PixelExperience recovery device identification,
-  // without adding an empty heading if the recovery properties omit it.
+  // The PixelExperience build and device, each only when the recovery
+  // properties carry it.
+  const std::string pe_version =
+      android::base::GetProperty("org.pixelexperience.version.display", "");
   const std::string product_device = android::base::GetProperty("ro.product.device", "");
+  auto next = title_lines.begin() + 1;
+  if (!pe_version.empty()) {
+    next = title_lines.insert(next, "Version: " + pe_version) + 1;
+  }
   if (!product_device.empty()) {
-    title_lines.insert(title_lines.begin() + 1, "Product: " + product_device);
+    title_lines.insert(next, "Product: " + product_device);
   }
   ui->SetTitle(title_lines);
 
