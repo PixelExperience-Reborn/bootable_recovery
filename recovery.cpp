@@ -865,6 +865,13 @@ Device::BuiltinAction start_recovery(Device* device, const std::vector<std::stri
 
   std::vector<std::string> title_lines = {};
 
+  // The PixelExperience build this recovery belongs to (the recovery
+  // ramdisk carries the build properties of every partition).
+  const std::string pe_version =
+      android::base::GetProperty("org.pixelexperience.version.display", "");
+  if (!pe_version.empty()) {
+    title_lines.push_back("Version - " + pe_version);
+  }
   title_lines.push_back("Product name - " + android::base::GetProperty("ro.product.device", ""));
   if (android::base::GetBoolProperty("ro.build.ab_update", false)) {
     std::string slot = android::base::GetProperty("ro.boot.slot_suffix", "");
