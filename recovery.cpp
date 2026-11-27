@@ -583,6 +583,7 @@ change_menu:
         break;
       }
 
+      case Device::APPLY_ADB_SIDELOAD:
       case Device::APPLY_UPDATE:
       case Device::ENTER_RESCUE: {
         save_current_log = true;
@@ -601,6 +602,8 @@ change_menu:
           // Switch to graphics screen.
           ui->ShowText(false);
           status = ApplyFromAdb(device, true /* rescue_mode */, &reboot_action);
+        } else if (chosen_action == Device::APPLY_ADB_SIDELOAD) {
+          status = ApplyFromAdb(device, false /* rescue_mode */, &reboot_action);
         } else if (chosen_action == Device::APPLY_UPDATE) {
           status = apply_update_menu(device, &reboot_action);
         }
