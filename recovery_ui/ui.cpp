@@ -119,7 +119,8 @@ void RecoveryUI::OnTouchDeviceDetected(int fd) {
     LOG(INFO) << "vkeys: could not open " << path;
     return;
   }
-  ssize_t len = read(vkfd, buf, sizeof(buf));
+  // Leave room for the terminating NUL.
+  ssize_t len = read(vkfd, buf, sizeof(buf) - 1);
   close(vkfd);
   if (len <= 0) {
     LOG(ERROR) << "vkeys: could not read " << path;
@@ -127,12 +128,13 @@ void RecoveryUI::OnTouchDeviceDetected(int fd) {
   }
   buf[len] = '\0';
 
+  // "0x01:<keycode>:<center x>:<center y>:<width>:<height>" per key, separated by ':'.
   char* p = buf;
   char* endp;
-  for (size_t n = 0; p < buf + len && *p == '0'; ++n) {
+  while (p < buf + len && *p == '0') {
     int val[6];
     int f;
-    for (f = 0; *p && f < 6; ++f) {
+    for (f = 0; p < buf + len && f < 6; ++f) {
       val[f] = strtol(p, &endp, 0);
       if (p == endp) break;
       p = endp + 1;
